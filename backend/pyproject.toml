@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "collab-analytics-backend"
+version = "0.1.0"
+description = "MVP backend scaffold for collaborative data IDE"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi==0.116.0",
+  "uvicorn[standard]==0.35.0",
+  "sqlalchemy==2.0.43",
+  "psycopg[binary]==3.2.10",
+  "pydantic-settings==2.10.1",
+  "alembic==1.16.5",
+  "pycrdt-websocket==0.16.0",
+  "passlib[bcrypt]==1.7.4",
+  "bcrypt==4.0.1",
+  "PyJWT==2.9.0",
+  "httpx==0.28.1",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]

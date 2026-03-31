@@ -1,0 +1,213 @@
+{
+  "common": {
+    "language": "Language",
+    "russian": "RU",
+    "english": "EN",
+    "login": "Login",
+    "projects": "Projects",
+    "notebook": "Notebook",
+    "run": "Run",
+    "delete": "Delete",
+    "move": "Move",
+    "members": "Members",
+    "aiAssistant": "AI Assistant",
+    "createProject": "Create Project",
+    "newNotebook": "New Notebook",
+    "execution": "Execution",
+    "logout": "Logout",
+    "save": "Save",
+    "edit": "Edit",
+    "preview": "Preview",
+    "table": "Table",
+    "chart": "Chart",
+    "open": "Open",
+    "manage": "Manage",
+    "close": "Close",
+    "loading": "Loading...",
+    "import": "Import",
+    "export": "Export"
+  },
+  "header": {
+    "projects": "Projects"
+  },
+  "brand": {
+    "title": "Vard",
+    "vardBrandSubtitle": "Collaborative Data Intelligence"
+  },
+  "auth": {
+    "createAccount": "Create Account",
+    "loginTitle": "Sign in to Vard",
+    "loginSubtitle": "Intelligent workspace for data analytics",
+    "signInButton": "Sign in",
+    "hint": "Simple email/password authentication for MVP.",
+    "demoAccounts": "Demo accounts",
+    "owner": "Owner",
+    "editor": "Editor",
+    "register": "Register",
+    "email": "Email",
+    "name": "Name",
+    "password": "Password",
+    "pleaseWait": "Please wait...",
+    "authFailed": "Authentication failed",
+    "checking": "Checking authentication..."
+  },
+  "projectsPage": {
+    "subtitle": "Select a project to open analytics IDE workspace.",
+    "loadingProjects": "Loading projects..."
+  },
+  "projectForm": {
+    "projectName": "Project name",
+    "descriptionOptional": "Description (optional)",
+    "creating": "Creating..."
+  },
+  "projectsList": {
+    "empty": "No projects yet.",
+    "noDescription": "No description",
+    "openIde": "Open IDE"
+  },
+  "notebookPage": {
+    "title": "Vard",
+    "subtitle": "Pick a notebook on the left, edit cells in the center, and use AI tools on the right.",
+    "connected": "connected",
+    "disconnected": "disconnected",
+    "loading": "loading",
+    "notAvailable": "n/a",
+    "autosave": "Autosave",
+    "readOnly": "read-only",
+    "separator": " - ",
+    "invalidJson": "Invalid JSON file",
+    "notebookMustBeObject": "Notebook file must be a JSON object",
+    "unsupportedFormat": "Unsupported notebook format or version",
+    "invalidStructure": "Notebook file has invalid structure",
+    "notebookTitlePrompt": "Notebook title",
+    "failedExport": "Failed to export notebook",
+    "failedImport": "Failed to import notebook",
+    "readOnlyRole": "Notebook is read-only for your role",
+    "cellNotFound": "Cell not found",
+    "failedImportCsv": "Failed to import CSV",
+    "csvImported": "CSV imported to {{table}} (rows: {{count}}).",
+    "failedLoadCsvImports": "Failed to load CSV imports",
+    "failedDeleteCsvImport": "Failed to delete CSV import",
+    "csvDeleted": "Deleted table {{table}}."
+  },
+  "presence": {
+    "online": "online",
+    "offline": "offline",
+    "cursors": "presence cursors: {{count}}"
+  },
+  "notebookSidebar": {
+    "notebooks": "Notebooks",
+    "manageMembers": "Manage members",
+    "viewMembers": "View members",
+    "exporting": "Exporting...",
+    "importing": "Importing...",
+    "noNotebooks": "No notebooks",
+    "importCsv": "Import CSV",
+    "importingCsv": "Importing CSV...",
+    "csvImports": "CSV imports",
+    "noCsvImports": "No imported CSV tables",
+    "copyTableName": "Copy table name",
+    "copied": "Copied",
+    "usageHintTitle": "How to use",
+    "usageHint": "Use table '{{table}}' in code:\\n\\nSQL:\\nSELECT * FROM \\\"{{table}}\\\" LIMIT 20;\\n\\nPython:\\nrows = load_csv_import('{{table}}')\\nprint(rows[:3])\\n\\nR:\\ndf <- load_csv_import('{{table}}')\\nhead(df)",
+    "sourceFile": "File: {{file}}",
+    "rowsCount": "Rows: {{count}}"
+  },
+  "notebookEditor": {
+    "title": "Notebook Editor",
+    "empty": "Select or create notebook to start editing.",
+    "viewerMode": "viewer mode",
+    "code": "code",
+    "markdown": "markdown",
+    "adding": "Adding...",
+    "addCell": "Add cell"
+  },
+  "cellList": {
+    "empty": "No cells yet. Click \"Add cell\"."
+  },
+  "cellToolbar": {
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "aiLoading": "AI: loading...",
+    "aiIdle": "AI: idle",
+    "aiComplete": "AI Complete",
+    "aiSuggest": "AI Suggest"
+  },
+  "markdownCell": {
+    "placeholder": "Write markdown...",
+    "editingNow": "Editing now"
+  },
+  "aiPanel": {
+    "selectedCell": "Selected cell #{{id}} ({{language}})",
+    "selectCell": "Select a cell to start",
+    "queryPlaceholder": "Enter your AI request...",
+    "send": "Send",
+    "suggestCode": "Suggest Code",
+    "explainCode": "Explain Code",
+    "fixError": "Fix Error",
+    "responsesEmpty": "Responses will appear after your request.",
+    "defaultPrompt": "Suggest code improvements and briefly explain changes.",
+    "noSuggestions": "AI did not return suggestions for this request.",
+    "clickToApply": "Click code to apply it to the current cell.",
+    "applyingCode": "Applying code...",
+    "notebookMembers": "Notebook members",
+    "noMembers": "No members loaded.",
+    "liveCollaborators": "Live collaborators",
+    "onlyYou": "Only you in this notebook.",
+    "schemaBrowser": "Schema Browser",
+    "loadingSchema": "Loading schema...",
+    "noTables": "No user tables found.",
+    "getSuggestion": "Get suggestion",
+    "applySuggestion": "Apply suggestion to cell",
+    "applying": "Applying...",
+    "provider": "Provider",
+    "intentSuggest": "Suggest code improvements.",
+    "intentExplain": "Explain the code.",
+    "intentFix": "Fix errors in the code.",
+    "defaultSuggestQuery": "Improve code quality",
+    "defaultExplainQuery": "Explain current logic briefly",
+    "defaultFixQuery": "Find and fix issue",
+    "selectCellError": "Select a cell to request AI suggestion.",
+    "failedLoadSuggestion": "Failed to load suggestion",
+    "failedApplySuggestion": "Failed to apply suggestion"
+  },
+  "output": {
+    "output": "Output",
+    "noOutput": "No output.",
+    "noTextOutput": "No text output.",
+    "noTableOutput": "No table output.",
+    "status": {
+      "idle": "idle",
+      "running": "running",
+      "succeeded": "succeeded",
+      "failed": "failed"
+    }
+  },
+  "sqlOutput": {
+    "noColumns": "Query executed. No columns returned.",
+    "rows": "Rows: {{count}}",
+    "noRows": "No rows"
+  },
+  "chart": {
+    "bar": "Bar chart",
+    "line": "Line chart",
+    "availability": "Chart is available when table has at least 2 numeric points.",
+    "showingFirst": "Showing first {{count}} points."
+  },
+  "membersModal": {
+    "title": "Notebook members",
+    "titleWithName": "Notebook members - {{name}}",
+    "enterEmail": "Enter email to invite.",
+    "invitePlaceholder": "teammate@example.com",
+    "invite": "Invite",
+    "ownerOnly": "Only notebook owner can invite users and change roles.",
+    "loadingMembers": "Loading members...",
+    "noMembers": "No members found.",
+    "you": "you",
+    "roles": {
+      "owner": "owner",
+      "editor": "editor",
+      "viewer": "viewer"
+    }
+  }
+}

@@ -1,0 +1,213 @@
+{
+  "common": {
+    "language": "Язык",
+    "russian": "RU",
+    "english": "EN",
+    "login": "Вход",
+    "projects": "Проекты",
+    "notebook": "Ноутбук",
+    "run": "Запустить",
+    "delete": "Удалить",
+    "move": "Переместить",
+    "members": "Участники",
+    "aiAssistant": "AI Ассистент",
+    "createProject": "Создать проект",
+    "newNotebook": "Новый ноутбук",
+    "execution": "Выполнение",
+    "logout": "Выйти",
+    "save": "Сохранить",
+    "edit": "Редактировать",
+    "preview": "Превью",
+    "table": "Таблица",
+    "chart": "График",
+    "open": "Открыть",
+    "manage": "Управлять",
+    "close": "Закрыть",
+    "loading": "Загрузка...",
+    "import": "Импорт",
+    "export": "Экспорт"
+  },
+  "header": {
+    "projects": "Проекты"
+  },
+  "brand": {
+    "title": "Vard",
+    "vardBrandSubtitle": "Совместная аналитика данных"
+  },
+  "auth": {
+    "createAccount": "Создать аккаунт",
+    "loginTitle": "Войти в Vard",
+    "loginSubtitle": "Интеллектуальная среда для аналитики данных",
+    "signInButton": "Войти",
+    "hint": "Простая email/password аутентификация для MVP.",
+    "demoAccounts": "Демо-аккаунты",
+    "owner": "Владелец",
+    "editor": "Редактор",
+    "register": "Регистрация",
+    "email": "Email",
+    "name": "Имя",
+    "password": "Пароль",
+    "pleaseWait": "Пожалуйста, подождите...",
+    "authFailed": "Ошибка аутентификации",
+    "checking": "Проверка аутентификации..."
+  },
+  "projectsPage": {
+    "subtitle": "Выберите проект, чтобы открыть аналитическое IDE-пространство.",
+    "loadingProjects": "Загрузка проектов..."
+  },
+  "projectForm": {
+    "projectName": "Название проекта",
+    "descriptionOptional": "Описание (необязательно)",
+    "creating": "Создание..."
+  },
+  "projectsList": {
+    "empty": "Проектов пока нет.",
+    "noDescription": "Без описания",
+    "openIde": "Открыть IDE"
+  },
+  "notebookPage": {
+    "title": "Vard",
+    "subtitle": "Выберите ноутбук слева, редактируйте и запускайте ячейки в центре, используйте AI-помощника справа.",
+    "connected": "подключено",
+    "disconnected": "отключено",
+    "loading": "загрузка",
+    "notAvailable": "н/д",
+    "autosave": "Автосохранение",
+    "readOnly": "только чтение",
+    "separator": " - ",
+    "invalidJson": "Некорректный JSON файл",
+    "notebookMustBeObject": "Файл ноутбука должен быть JSON-объектом",
+    "unsupportedFormat": "Неподдерживаемый формат или версия ноутбука",
+    "invalidStructure": "Некорректная структура файла ноутбука",
+    "notebookTitlePrompt": "Название ноутбука",
+    "failedExport": "Не удалось экспортировать ноутбук",
+    "failedImport": "Не удалось импортировать ноутбук",
+    "readOnlyRole": "Ноутбук доступен только для чтения для вашей роли",
+    "cellNotFound": "Ячейка не найдена",
+    "failedImportCsv": "Не удалось импортировать CSV",
+    "csvImported": "CSV импортирован в {{table}} (строк: {{count}}).",
+    "failedLoadCsvImports": "Не удалось загрузить список CSV-импортов",
+    "failedDeleteCsvImport": "Не удалось удалить CSV-таблицу",
+    "csvDeleted": "Таблица {{table}} удалена."
+  },
+  "presence": {
+    "online": "онлайн",
+    "offline": "офлайн",
+    "cursors": "presence cursors: {{count}}"
+  },
+  "notebookSidebar": {
+    "notebooks": "Ноутбуки",
+    "manageMembers": "Управлять участниками",
+    "viewMembers": "Смотреть участников",
+    "exporting": "Экспорт...",
+    "importing": "Импорт...",
+    "noNotebooks": "Нет ноутбуков",
+    "importCsv": "Импорт CSV",
+    "importingCsv": "Импорт CSV...",
+    "csvImports": "Импортированные CSV",
+    "noCsvImports": "Нет импортированных CSV-таблиц",
+    "copyTableName": "Копировать имя таблицы",
+    "copied": "Скопировано",
+    "usageHintTitle": "Как использовать",
+    "usageHint": "Используйте таблицу '{{table}}' в коде:\n\nSQL:\nSELECT * FROM \"{{table}}\" LIMIT 20;\n\nPython:\nrows = load_csv_import('{{table}}')\nprint(rows[:3])\n\nR:\ndf <- load_csv_import('{{table}}')\nhead(df)",
+    "sourceFile": "Файл: {{file}}",
+    "rowsCount": "Строк: {{count}}"
+  },
+  "notebookEditor": {
+    "title": "Редактор ноутбука",
+    "empty": "Выберите или создайте ноутбук, чтобы начать редактирование.",
+    "viewerMode": "режим просмотра",
+    "code": "код",
+    "markdown": "markdown",
+    "adding": "Добавление...",
+    "addCell": "Добавить ячейку"
+  },
+  "cellList": {
+    "empty": "Ячеек пока нет. Нажмите \"Добавить ячейку\"."
+  },
+  "cellToolbar": {
+    "moveUp": "Переместить вверх",
+    "moveDown": "Переместить вниз",
+    "aiLoading": "AI: загрузка...",
+    "aiIdle": "AI: ожидание",
+    "aiComplete": "AI дополнить",
+    "aiSuggest": "AI Suggest"
+  },
+  "markdownCell": {
+    "placeholder": "Пишите markdown...",
+    "editingNow": "Сейчас редактируют"
+  },
+  "aiPanel": {
+    "selectedCell": "Выбрана ячейка #{{id}} ({{language}})",
+    "selectCell": "Выберите ячейку для начала",
+    "queryPlaceholder": "Введите запрос для AI...",
+    "send": "Отправить",
+    "suggestCode": "Suggest Code",
+    "explainCode": "Explain Code",
+    "fixError": "Fix Error",
+    "responsesEmpty": "Ответы появятся после запроса.",
+    "defaultPrompt": "Предложи улучшение кода и кратко объясни изменения.",
+    "noSuggestions": "AI не вернул предложений для текущего запроса.",
+    "clickToApply": "Нажмите на код, чтобы применить в текущую ячейку.",
+    "applyingCode": "Применение кода...",
+    "notebookMembers": "Участники ноутбука",
+    "noMembers": "Участники не загружены.",
+    "liveCollaborators": "Онлайн-участники",
+    "onlyYou": "В этом ноутбуке только вы.",
+    "schemaBrowser": "Обозреватель схемы",
+    "loadingSchema": "Загрузка схемы...",
+    "noTables": "Пользовательские таблицы не найдены.",
+    "getSuggestion": "Получить предложение",
+    "applySuggestion": "Применить предложение к ячейке",
+    "applying": "Применение...",
+    "provider": "Провайдер",
+    "intentSuggest": "Сделай улучшение кода.",
+    "intentExplain": "Объясни код.",
+    "intentFix": "Исправь ошибку в коде.",
+    "defaultSuggestQuery": "Оптимизируй решение",
+    "defaultExplainQuery": "Кратко объясни логику",
+    "defaultFixQuery": "Найди и исправь проблему",
+    "selectCellError": "Выберите ячейку, чтобы запросить AI-предложение.",
+    "failedLoadSuggestion": "Не удалось загрузить предложение",
+    "failedApplySuggestion": "Не удалось применить предложение"
+  },
+  "output": {
+    "output": "Вывод",
+    "noOutput": "Нет вывода.",
+    "noTextOutput": "Нет текстового вывода.",
+    "noTableOutput": "Нет табличного вывода.",
+    "status": {
+      "idle": "ожидание",
+      "running": "выполняется",
+      "succeeded": "успешно",
+      "failed": "ошибка"
+    }
+  },
+  "sqlOutput": {
+    "noColumns": "Запрос выполнен. Колонки не возвращены.",
+    "rows": "Строки: {{count}}",
+    "noRows": "Нет строк"
+  },
+  "chart": {
+    "bar": "Столбчатый график",
+    "line": "Линейный график",
+    "availability": "График доступен, когда в таблице как минимум 2 числовые точки.",
+    "showingFirst": "Показаны первые {{count}} точек."
+  },
+  "membersModal": {
+    "title": "Участники ноутбука",
+    "titleWithName": "Участники ноутбука - {{name}}",
+    "enterEmail": "Введите email для приглашения.",
+    "invitePlaceholder": "teammate@example.com",
+    "invite": "Пригласить",
+    "ownerOnly": "Только владелец ноутбука может приглашать пользователей и менять роли.",
+    "loadingMembers": "Загрузка участников...",
+    "noMembers": "Участники не найдены.",
+    "you": "вы",
+    "roles": {
+      "owner": "владелец",
+      "editor": "редактор",
+      "viewer": "наблюдатель"
+    }
+  }
+}
