@@ -7,7 +7,7 @@ class AISettings(BaseSettings):
 
     ai_provider: str = "ollama"
     ollama_base_url: str = "http://localhost:11434"
-    ollama_model: str = "qwen2.5-coder:1.5b"
+    ollama_model: str = "qwen3:8b"
     ollama_timeout_seconds: int = 20
     ollama_log_io: bool = False
     ollama_log_max_chars: int = 1200

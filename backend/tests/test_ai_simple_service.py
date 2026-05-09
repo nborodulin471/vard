@@ -19,7 +19,7 @@ from app.schemas.ai import (
     AISuggestRequest,
     AISuggestResponse,
 )
-from app.services.ai import PromptBuilder
+from app.services.ai import OllamaAIService, PromptBuilder
 from app.services.ai_assistant_service import AIAssistantService
 
 
@@ -99,15 +99,17 @@ def test_prompt_builder_suggest_builds_structured_user_message() -> None:
     user_message = prompt.messages[-1]["content"]
 
     assert prompt.content == user_message
-    assert "Дай один короткий и практический совет" in prompt.system
-    assert "Не используй markdown" in prompt.system
+    assert "Ответь на последнее сообщение пользователя" in prompt.system
+    assert "Код выбранной ячейки — это контекст" in prompt.system
+    assert "Не повторяй предыдущие ответы" in prompt.system
     assert "Язык ячейки: python" in user_message
-    assert "Задача пользователя:\nmake it shorter" in user_message
+    assert "Запрос пользователя:\nmake it shorter" in user_message
     assert "Контекст notebook:" in user_message
     assert "cell_id=2" in user_message
     assert "Схема БД:" in user_message
     assert "public.users" in user_message
     assert "Текущий код:\nprint('x')" in user_message
+    assert user_message.strip().endswith("Запрос пользователя:\nmake it shorter")
 
 
 def test_prompt_builder_suggest_adds_recent_chat_history_as_messages() -> None:
@@ -189,17 +191,55 @@ def test_prompt_builder_autocomplete_uses_cursor_marker_and_schema() -> None:
     user_message = prompt.messages[0]["content"]
 
     assert prompt.content == user_message
-    assert "You are at the cursor in an IDE." in prompt.system
     assert "Complete the code at <CURSOR>." in prompt.system
-    assert "Return only the code to insert at <CURSOR>." in prompt.system
-    assert "Do not use markdown, code fences, or JSON." in prompt.system
-    assert "Do not repeat code that is already before or after the cursor." in prompt.system
+    assert "Return only the code to insert." in prompt.system
+    assert "Do not repeat existing code." in prompt.system
+    assert "Do not explain." in prompt.system
     assert "LANGUAGE: sql" in user_message
     assert "Контекст notebook:" not in user_message
     assert "SCHEMA:" in user_message
     assert "public.users" in user_message
     assert "The marker <CURSOR> shows the current cursor position." in user_message
     assert "CODE:\nSELECT * FROM <CURSOR>" in user_message
+
+
+def test_ollama_autocomplete_sanitizer_trims_existing_prefix_and_suffix() -> None:
+    payload = AIAutocompleteRequest(
+        cell_id=1,
+        language="python",
+        source='print("")',
+        cursor_offset=len('print("'),
+    )
+
+    result = OllamaAIService._sanitize_autocomplete_insert_text(payload, 'print("Hello, World!")')
+
+    assert result == "Hello, World!"
+
+
+def test_ollama_autocomplete_sanitizer_drops_punctuation_only_completion() -> None:
+    payload = AIAutocompleteRequest(
+        cell_id=1,
+        language="python",
+        source="print",
+        cursor_offset=len("print"),
+    )
+
+    result = OllamaAIService._sanitize_autocomplete_insert_text(payload, "( )")
+
+    assert result is None
+
+
+def test_ollama_builds_operation_specific_options() -> None:
+    assert OllamaAIService._build_options("autocomplete") == {
+        "temperature": 0.1,
+        "top_p": 0.9,
+        "num_predict": 80,
+    }
+    assert OllamaAIService._build_options("suggest") == {
+        "temperature": 0.3,
+        "top_p": 0.9,
+        "num_predict": 256,
+    }
 
 
 def test_service_autocomplete_adds_schema_context_when_missing() -> None:

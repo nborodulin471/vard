@@ -671,7 +671,7 @@ Response `200 OK`:
 ```json
 {
   "provider": "ollama",
-  "model": "qwen2.5-coder:1.5b",
+  "model": "qwen3:8b",
   "suggestion": {
     "label": "AI completion",
     "insert_text": "pandas as pd",
@@ -685,7 +685,7 @@ Response `200 OK`:
 ```json
 {
   "provider": "ollama",
-  "model": "qwen2.5-coder:1.5b",
+  "model": "qwen3:8b",
   "suggestion": null
 }
 ```
@@ -700,14 +700,14 @@ Response `200 OK`:
 {
   "status": "ok",
   "provider": "ollama",
-  "configured_model": "qwen2.5-coder:1.5b",
+  "configured_model": "qwen3:8b",
   "fallback_mode": "disabled",
   "ollama": {
     "checked": true,
     "available": true,
-    "detail": "Ollama model 'qwen2.5-coder:1.5b' is available.",
+    "detail": "Ollama model 'qwen3:8b' is available.",
     "base_url": "http://localhost:11434",
-    "configured_model": "qwen2.5-coder:1.5b"
+    "configured_model": "qwen3:8b"
   }
 }
 ```

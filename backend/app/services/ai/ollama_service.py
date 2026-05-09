@@ -38,9 +38,9 @@ class OllamaAIService(AIService):
         return AISuggestResponse(response=text.strip())
 
     async def autocomplete(self, payload: AIAutocompleteRequest, prompt: AIPrompt) -> AIAutocompleteResponse:
-        _ = payload
         text = await self._chat(prompt=prompt, operation="autocomplete")
         insert_text = self._normalize_autocomplete_insert_text(text)
+        insert_text = self._sanitize_autocomplete_insert_text(payload, insert_text)
         self._log_normalized_autocomplete(insert_text)
         suggestion = (
             None
@@ -60,6 +60,8 @@ class OllamaAIService(AIService):
         payload = {
             "model": self.model_name,
             "stream": False,
+            "think": False,
+            "options": self._build_options(operation),
             "messages": [{"role": "system", "content": prompt.system}, *prompt.messages],
         }
         timeout = httpx.Timeout(self.timeout_seconds, connect=self.timeout_seconds)
@@ -96,6 +98,52 @@ class OllamaAIService(AIService):
                 client_message="AI service returned an invalid response. Check /api/v1/ai/health.",
             )
         return text
+
+    @staticmethod
+    def _sanitize_autocomplete_insert_text(payload: AIAutocompleteRequest, insert_text: str | None) -> str | None:
+        if insert_text is None:
+            return None
+
+        candidate = insert_text.strip()
+        if not candidate:
+            return None
+
+        prefix = payload.source[: payload.cursor_offset]
+        suffix = payload.source[payload.cursor_offset :]
+
+        # Models often return the completed whole line. Convert that to the actual insertion.
+        if prefix and candidate.startswith(prefix):
+            candidate = candidate[len(prefix) :].strip()
+        if suffix and candidate.endswith(suffix):
+            candidate = candidate[: -len(suffix)].strip()
+
+        # Avoid low-value completions like "(", "( )", quotes, commas, etc.
+        # They make manual toolbar completion feel broken; no suggestion is better.
+        if all(not char.isalnum() and char != "_" for char in candidate):
+            return None
+
+        inside_double_quoted_string = prefix.endswith('"') and suffix.startswith('"')
+        inside_single_quoted_string = prefix.endswith("'") and suffix.startswith("'")
+        if inside_double_quoted_string or inside_single_quoted_string:
+            if len(candidate) >= 2 and candidate[0] == candidate[-1] and candidate[0] in {"'", '"'}:
+                return candidate[1:-1].strip() or None
+
+        return candidate
+
+    @staticmethod
+    def _build_options(operation: str) -> dict[str, int | float]:
+        if operation == "autocomplete":
+            return {
+                "temperature": 0.1,
+                "top_p": 0.9,
+                "num_predict": 80,
+            }
+
+        return {
+            "temperature": 0.3,
+            "top_p": 0.9,
+            "num_predict": 256,
+        }
 
     @staticmethod
     async def check_availability(base_url: str, model_name: str, timeout_seconds: int) -> tuple[bool, str]:

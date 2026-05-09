@@ -74,13 +74,13 @@ class PromptBuilder:
 
     def _build_suggest_system_prompt(self, payload: AISuggestRequest) -> str:
         system_parts = [
-            "Ты помощник по коду для notebook-IDE.",
-            "Дай один короткий и практический совет по улучшению текущего кода.",
-            "Если видишь ошибку или риск, назови проблему и предложи исправление.",
-            "Если код уже выглядит нормально, скажи это одной короткой фразой.",
-            "Не используй markdown, списки, заголовки, префиксы ролей и длинные объяснения.",
-            "Не переписывай весь код целиком, если достаточно одного точечного совета.",
-            f"Ответ должен быть не длиннее {ai_settings.ai_message_max_chars} символов.",
+            "Ты ассистент в notebook-IDE.",
+            "Ответь на последнее сообщение пользователя.",
+            "Код выбранной ячейки — это контекст, а не обязательный ответ.",
+            "Если запрос не про текущий код, не копируй код ячейки.",
+            "Если просят код — дай короткий полезный фрагмент кода.",
+            "Не повторяй предыдущие ответы.",
+            "Не пиши длинных объяснений.",
         ]
 
         if payload.response_language == "ru":
@@ -93,7 +93,6 @@ class PromptBuilder:
     def _build_suggest_user_message(self, payload: AISuggestRequest, user_text: str) -> str:
         parts = [
             f"Язык ячейки: {payload.language.value}",
-            f"Задача пользователя:\n{user_text}",
         ]
 
         notebook_block = self._render_notebook_context(payload.notebook_context)
@@ -107,20 +106,17 @@ class PromptBuilder:
         source = payload.source.strip()
         source = source[:4000] if len(source) > 4000 else source
         parts.append(f"Текущий код:\n{source or '(empty)'}")
+        parts.append(f"Запрос пользователя:\n{user_text}")
 
         return "\n\n".join(parts)
 
     def _build_autocomplete_system_prompt(self) -> str:
         return "\n".join(
             [
-                "You are at the cursor in an IDE.",
                 "Complete the code at <CURSOR>.",
-                "Return only the code to insert at <CURSOR>.",
-                "Do not explain the answer.",
-                "Do not use markdown, code fences, or JSON.",
-                "Do not repeat code that is already before or after the cursor.",
-                "Prefer a short local completion.",
-                "If there is no useful completion, return an empty string.",
+                "Return only the code to insert.",
+                "Do not repeat existing code.",
+                "Do not explain."
             ]
         )
 

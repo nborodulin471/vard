@@ -111,7 +111,7 @@ class TestEntityFactory:
 def live_ollama_env() -> dict[str, str]:
     ai_settings.ai_provider = "ollama"
     ai_settings.ollama_base_url = "http://host.docker.internal:11434"
-    ai_settings.ollama_model = "qwen2.5-coder:1.5b"
+    ai_settings.ollama_model = "qwen3:8b"
     return {
         "AI_PROVIDER": ai_settings.ai_provider,
         "OLLAMA_BASE_URL": ai_settings.ollama_base_url,

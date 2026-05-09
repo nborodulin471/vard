@@ -54,7 +54,7 @@ class _UnexpectedCallProvider:
 def _provider(timeout_seconds: int = 2, base_url: str = "http://mock-ollama.local") -> OllamaAIService:
     return OllamaAIService(
         base_url=base_url,
-        model_name="qwen2.5-coder:1.5b",
+        model_name="qwen3:8b",
         timeout_seconds=timeout_seconds,
     )
 
@@ -118,7 +118,10 @@ def _autocomplete_payload(cell_id: int = 11) -> dict[str, Any]:
 
 def test_suggest_endpoint_returns_text_response(monkeypatch: Any) -> None:
     async def _post(self: httpx.AsyncClient, url: str, **kwargs: Any) -> httpx.Response:
-        _ = (self, kwargs)
+        _ = self
+        request_payload = kwargs["json"]
+        assert request_payload["think"] is False
+        assert request_payload["options"] == {"temperature": 0.3, "top_p": 0.9, "num_predict": 256}
         payload = {"message": {"content": "Переименуйте переменную и уберите дублирование."}}
         return httpx.Response(status_code=200, json=payload, request=httpx.Request("POST", url))
 
@@ -133,7 +136,10 @@ def test_suggest_endpoint_returns_text_response(monkeypatch: Any) -> None:
 
 def test_autocomplete_endpoint_returns_normalized_insert_text(monkeypatch: Any) -> None:
     async def _post(self: httpx.AsyncClient, url: str, **kwargs: Any) -> httpx.Response:
-        _ = (self, kwargs)
+        _ = self
+        request_payload = kwargs["json"]
+        assert request_payload["think"] is False
+        assert request_payload["options"] == {"temperature": 0.1, "top_p": 0.9, "num_predict": 80}
         payload = {"message": {"content": "```python\nvalue = total + tax\n```"}}
         return httpx.Response(status_code=200, json=payload, request=httpx.Request("POST", url))
 
@@ -145,7 +151,7 @@ def test_autocomplete_endpoint_returns_normalized_insert_text(monkeypatch: Any) 
     assert response.status_code == 200
     payload = response.json()
     assert payload["provider"] == "ollama"
-    assert payload["model"] == "qwen2.5-coder:1.5b"
+    assert payload["model"] == "qwen3:8b"
     assert payload["suggestion"] == {
         "label": "AI completion",
         "insert_text": "value = total + tax",
@@ -174,6 +180,50 @@ def test_autocomplete_ignores_explanation_after_fenced_code_block(monkeypatch: A
         "insert_text": 'print("Hello, World!")',
         "detail": None,
     }
+
+
+def test_autocomplete_trims_whole_line_response_to_insert_text(monkeypatch: Any) -> None:
+    async def _post(self: httpx.AsyncClient, url: str, **kwargs: Any) -> httpx.Response:
+        _ = (self, kwargs)
+        payload = {"message": {"content": 'print("Hello, World!")'}}
+        return httpx.Response(status_code=200, json=payload, request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", _post, raising=True)
+
+    client = _build_client(service=_build_service())
+    response = client.post(
+        "/api/v1/ai/autocomplete",
+        json={
+            "cell_id": 11,
+            "language": "python",
+            "source": 'print("")',
+            "cursor_offset": len('print("'),
+            "notebook_context": [],
+            "schema_context": None,
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json()["suggestion"] == {
+        "label": "AI completion",
+        "insert_text": "Hello, World!",
+        "detail": None,
+    }
+
+
+def test_autocomplete_returns_null_on_punctuation_only_provider_response(monkeypatch: Any) -> None:
+    async def _post(self: httpx.AsyncClient, url: str, **kwargs: Any) -> httpx.Response:
+        _ = (self, kwargs)
+        payload = {"message": {"content": "( )"}}
+        return httpx.Response(status_code=200, json=payload, request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", _post, raising=True)
+
+    client = _build_client(service=_build_service())
+    response = client.post("/api/v1/ai/autocomplete", json=_autocomplete_payload())
+
+    assert response.status_code == 200
+    assert response.json()["suggestion"] is None
 
 
 def test_autocomplete_returns_null_on_empty_provider_response(monkeypatch: Any) -> None:
@@ -293,7 +343,7 @@ def test_health_endpoint_returns_degraded_payload(monkeypatch: Any) -> None:
     payload = response.json()
     assert payload["status"] == "degraded"
     assert payload["provider"] == "ollama"
-    assert payload["configured_model"] == "qwen2.5-coder:1.5b"
+    assert payload["configured_model"] == "qwen3:8b"
     assert payload["fallback_mode"] == "disabled"
     assert payload["ollama"]["checked"] is True
     assert payload["ollama"]["available"] is False

@@ -101,7 +101,7 @@ describe("CodeCell", () => {
     const user = userEvent.setup();
     editorState.requestSuggestionAtCursor.mockResolvedValue({
       insertText: 'Hello, World!")',
-      detail: "ollama/qwen2.5-coder:1.5b",
+      detail: "ollama/qwen3:8b",
     });
 
     render(

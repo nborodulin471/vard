@@ -16,7 +16,7 @@ def test_ai_health_live_ollama_ready(
     payload = wait_for_ai_health(ai_api_client, timeout_seconds=25)
     assert_ai_health_payload(payload)
     assert payload["provider"] == "ollama"
-    assert payload["configured_model"] == "qwen2.5-coder:1.5b"
+    assert payload["configured_model"] == "qwen3:8b"
 
 
 def test_ai_suggest_success_code_cell_contract(
