@@ -33,9 +33,31 @@ Realtime endpoint-ы:
 
 ## Локальный запуск
 
+Перед запуском backend нужна PostgreSQL-база. Для разработки можно поднять только БД из корня репозитория:
+
+```bash
+docker compose up -d postgres
+```
+
+После этого backend можно запускать локально из каталога `backend`.
+
+Linux/macOS:
+
 ```bash
 python -m venv .venv
-.venv\Scripts\activate
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+alembic upgrade head
+python -m app.scripts.demo_seed
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+Windows PowerShell:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 copy .env.example .env
 alembic upgrade head
@@ -43,7 +65,7 @@ python -m app.scripts.demo_seed
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-Если нужен запуск R-ячеек, в системе должен быть доступен `Rscript`.
+Если нужен запуск R-ячеек вне Docker, в системе должен быть доступен `Rscript`. В Docker-образе backend `Rscript` устанавливается через `r-base-core`.
 
 ## Demo seed
 
@@ -65,6 +87,22 @@ alembic downgrade -1
 ```
 
 Коммитнутые миграции в `alembic/versions` не редактируются вручную.
+
+## Docker Compose запуск
+
+Основной демо-запуск выполняется из корня репозитория:
+
+```bash
+docker compose up --build
+```
+
+В compose backend автоматически выполняет:
+
+1. `alembic upgrade head`;
+2. `python -m app.scripts.demo_seed`;
+3. `uvicorn app.main:app --host $APP_HOST --port $APP_PORT --reload`.
+
+Compose берет переменные окружения из корневого `./.env.example`. Файл `backend/.env.example` предназначен для локального запуска backend без Docker.
 
 ## AI-конфигурация
 
@@ -89,11 +127,19 @@ AI в backend работает только через `ollama`. Конфигу�
 
 ## Тесты
 
-Запустить все backend-тесты:
+Запустить все backend-тесты из каталога `backend`:
 
 ```bash
 pytest -q
 ```
+
+Если в свежем локальном окружении `pytest` не установлен, добавьте его отдельно:
+
+```bash
+pip install pytest
+```
+
+`pytest` сейчас не входит в `requirements.txt`, потому что runtime-зависимости backend и dev/test-зависимости не разделены отдельным файлом.
 
 ### Live AI integration tests
 
@@ -107,7 +153,7 @@ pytest -q
 ```bash
 AI_PROVIDER=ollama
 OLLAMA_BASE_URL=http://host.docker.internal:11434
-OLLAMA_MODEL=qwen2.5-coder:1.5b
+OLLAMA_MODEL=qwen3:8b
 ```
 
 Как проверить доступность модели:

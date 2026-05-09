@@ -28,9 +28,11 @@ Backend использует фиксированное правило слое�
 Frontend разделен на понятные зоны ответственности:
 
 - `src/pages` и `src/components`: UI и композиция экранов;
-- `src/hooks`: состояние и side effects;
+- `src/hooks`: состояние, side effects, realtime/Yjs и AI autocomplete orchestration;
 - `src/api`: единый HTTP-клиент к backend;
-- `src/monacoProviders`: интеграция Monaco и AI autocomplete;
+- `src/auth`: хранение токена и auth context;
+- `src/config`: frontend env defaults (`VITE_API_BASE_URL`, `VITE_WS_URL`, `VITE_AI_MESSAGE_MAX_CHARS`);
+- `src/lib`: небольшие UI/data helpers, например простая подготовка chart-данных;
 - `src/types`: DTO и shared types для frontend-контрактов.
 
 Потоки данных на frontend:
@@ -126,7 +128,7 @@ AI работает только через `ollama`.
 - `AI_SUGGEST_HISTORY_MESSAGES`
 - `AI_MESSAGE_MAX_CHARS`
 
-Если конфигурация некорректна, backend завершается с ошибкой при старте. Если Ollama временно недоступен, приложение продолжает работать, а AI health показывает `degraded`.
+Если конфигурация некорректна (`AI_PROVIDER` не `ollama`, пустой `OLLAMA_BASE_URL`, неположительные timeout/limits), backend завершается с ошибкой при старте. Если конфигурация валидна, но Ollama или модель временно недоступны, приложение продолжает работать, а AI health показывает `degraded`.
 
 ### Линейный AI flow
 
@@ -181,6 +183,20 @@ AI работает только через `ollama`.
 
 - live-текста `cell.source`;
 - cursor/selection awareness.
+
+
+## Запуск и конфигурация окружения
+
+Для демонстрации основным считается Docker Compose запуск из корня репозитория. Compose поднимает три сервиса: `postgres`, `backend`, `frontend`. Backend стартует командой, которая последовательно выполняет миграции, demo seed и затем `uvicorn`.
+
+Особенность текущей конфигурации: `docker-compose.yml` подключает корневой `./.env.example` как `env_file` для всех сервисов. Поэтому файл одновременно является примером и дефолтным demo-env для Compose. Для локального backend-запуска используется отдельный `backend/.env.example`, для frontend — `frontend/.env.example`.
+
+Практические следствия:
+
+- стандартный demo-запуск не требует предварительного `cp .env.example .env`;
+- значения внутри контейнеров берутся из корневого `./.env.example`;
+- shell-переменные перед `docker compose up` не переопределяют автоматически уже заданные значения из `env_file`;
+- для проверки фактических env и портов используйте `docker compose config`.
 
 ## Наблюдаемость и устойчивость
 

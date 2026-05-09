@@ -4,11 +4,15 @@
 
 ## 1. Подготовка перед показом
 
+- Запускать из корня репозитория.
+- Проверить итоговый compose-config: `docker compose config`
 - Запустить стек: `docker compose up --build`
+- Проверить контейнеры: `docker compose ps`
 - Проверить frontend: `http://localhost:5173`
 - Проверить backend docs: `http://localhost:8000/docs`
-- Убедиться, что demo seed включен: `DEMO_SEED_ENABLED=true`
-- Если планируется показ AI, проверить локальный Ollama и `GET /api/v1/ai/health`
+- Проверить backend health: `http://localhost:8000/health`
+- Убедиться, что demo seed включен в корневом `./.env.example`: `DEMO_SEED_ENABLED=true`
+- Если планируется показ AI, заранее запустить Ollama, скачать модель `qwen3:8b` и проверить `GET /api/v1/ai/health` с Bearer-токеном demo-пользователя
 
 ## 2. Учетные записи
 
@@ -92,8 +96,9 @@
 
 ### Если недоступен AI
 
-- Открыть `GET /api/v1/ai/health`
+- Открыть `GET /api/v1/ai/health` с Bearer-токеном авторизованного пользователя
 - Показать статус `degraded`
+- Проверить на хосте: `ollama list` и наличие модели `qwen3:8b`
 - Сказать, что AI является вспомогательным модулем и не блокирует notebook editing, execution и realtime
 
 ### Если нужен быстрый перезапуск демо
@@ -107,7 +112,12 @@ docker compose up --build
 
 ### Если не работает локальный R
 
-- Запускать backend в Docker, где поддержка R уже подготовлена
+- Запускать backend в Docker, где поддержка R уже подготовлена через `r-base-core`
+
+### Если заняты порты
+
+- Проверить, что свободны `5432`, `8000`, `5173`
+- При необходимости поменять `POSTGRES_PORT`, `BACKEND_PORT` или `FRONTEND_PORT` в корневом env-файле, который использует Compose
 
 ## 7. Финальная формулировка для защиты
 

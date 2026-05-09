@@ -22,7 +22,16 @@
 - инфраструктура: Docker Compose;
 - AI: локальный Ollama.
 
-## Быстрый старт
+## Быстрый старт через Docker Compose
+
+Рекомендуемый способ запуска для демонстрации — Docker Compose из корня репозитория.
+Он поднимает PostgreSQL, backend и frontend, выполняет миграции и запускает demo seed.
+
+Требования:
+
+- Docker Engine / Docker Desktop с Compose plugin;
+- свободные порты `5432`, `8000`, `5173` или переопределенные `POSTGRES_PORT`, `BACKEND_PORT`, `FRONTEND_PORT`;
+- Ollama опциональна: без нее основной IDE-функционал работает, а AI переходит в degraded-режим.
 
 ```bash
 docker compose up --build
@@ -33,6 +42,7 @@ docker compose up --build
 - frontend: `http://localhost:5173`
 - backend docs: `http://localhost:8000/docs`
 - health: `http://localhost:8000/health`
+- AI health: `http://localhost:8000/api/v1/ai/health` (требует Bearer-токен авторизованного пользователя)
 
 При старте backend в compose автоматически выполняются:
 
@@ -46,6 +56,26 @@ docker compose up --build
 
 - владелец: `demo@vard.local` / `DemoPass123!`
 - редактор: `editor@vard.local` / `DemoPass123!`
+
+### Что важно знать про env в Docker Compose
+
+Текущий `docker-compose.yml` подключает переменные через:
+
+```yaml
+env_file:
+  - ./.env.example
+```
+
+То есть для стандартного демо ничего копировать не нужно: Compose сразу использует `./.env.example`.
+Если нужно изменить значения внутри контейнеров, например `OLLAMA_MODEL`, `JWT_SECRET_KEY` или `DEMO_*`, сейчас самый прямой способ — изменить `./.env.example` или поправить `env_file` в `docker-compose.yml` на свой файл.
+
+Важно: команда вида `OLLAMA_MODEL=... docker compose up` не переопределяет автоматически значения, которые уже передаются в контейнеры через `env_file`.
+
+Быстрая проверка итоговой конфигурации:
+
+```bash
+docker compose config
+```
 
 ## AI-конфигурация
 
@@ -64,7 +94,7 @@ AI на текущем этапе работает только через `olla
 
 - `AI_PROVIDER=ollama`
 - `OLLAMA_BASE_URL=http://localhost:11434`
-- `OLLAMA_MODEL=qwen2.5-coder:1.5b`
+- `OLLAMA_MODEL=qwen3:8b`
 - `OLLAMA_TIMEOUT_SECONDS=20` для локального backend и `60` в docker-compose
 - `AI_MESSAGE_MAX_CHARS=200`
 
@@ -82,22 +112,25 @@ Backend проверяет конфигурацию AI при старте. Ес
 2. Подтянуть модель:
 
 ```bash
-ollama pull qwen2.5-coder:1.5b
+ollama pull qwen3:8b
 ```
 
 3. Запустить проект с настроенным `OLLAMA_BASE_URL` и `OLLAMA_MODEL`
 
-Пример для Docker Compose:
+Для Docker Compose значения по умолчанию уже лежат в корневом `./.env.example`:
 
 ```bash
-AI_PROVIDER=ollama OLLAMA_BASE_URL=http://host.docker.internal:11434 OLLAMA_MODEL=qwen2.5-coder:1.5b docker compose up --build
+OLLAMA_BASE_URL=http://host.docker.internal:11434
+OLLAMA_MODEL=qwen3:8b
 ```
+
+Если Ollama на хосте не запущена или модель не скачана, backend стартует, но `/api/v1/ai/health` покажет degraded-статус. Notebook editing, CRUD, execution и realtime при этом продолжают работать.
 
 Пример для локального backend:
 
 ```bash
 cd backend
-AI_PROVIDER=ollama OLLAMA_BASE_URL=http://localhost:11434 OLLAMA_MODEL=qwen2.5-coder:1.5b uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+AI_PROVIDER=ollama OLLAMA_BASE_URL=http://localhost:11434 OLLAMA_MODEL=qwen3:8b uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
 ## Что создается demo seed
@@ -129,6 +162,19 @@ Seed идемпотентен, поэтому его можно безопасн
 
 ## Полезные команды
 
+Посмотреть состояние контейнеров:
+
+```bash
+docker compose ps
+```
+
+Логи backend/frontend:
+
+```bash
+docker compose logs -f backend
+docker compose logs -f frontend
+```
+
 Полностью пересоздать демо-состояние:
 
 ```bash
@@ -151,12 +197,35 @@ cd frontend && npm run typecheck
 
 ## Локальный запуск без Docker
 
+Локальный запуск полезен для разработки, но для демонстрации проще и надежнее использовать Docker Compose.
+
+Перед локальным backend-запуском нужна доступная PostgreSQL-база. Самый простой вариант — поднять только БД из Compose:
+
+```bash
+docker compose up -d postgres
+```
+
 ### Backend
+
+Linux/macOS:
 
 ```bash
 cd backend
 python -m venv .venv
-.venv\Scripts\activate
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+alembic upgrade head
+python -m app.scripts.demo_seed
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+Windows PowerShell:
+
+```powershell
+cd backend
+python -m venv .venv
+.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 copy .env.example .env
 alembic upgrade head
@@ -164,11 +233,24 @@ python -m app.scripts.demo_seed
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
+Если нужен запуск R-ячеек локально, в системе должен быть доступен `Rscript`. В Docker backend он устанавливается в образе автоматически.
+
 ### Frontend
+
+Linux/macOS:
 
 ```bash
 cd frontend
-npm install
+npm ci
+cp .env.example .env
+npm run dev
+```
+
+Windows PowerShell:
+
+```powershell
+cd frontend
+npm ci
 copy .env.example .env
 npm run dev
 ```
@@ -193,14 +275,22 @@ npm run dev
 |  `- src
 |     |- api
 |     |- components
+|     |- config
 |     |- hooks
-|     |- monacoProviders
+|     |- lib
 |     |- pages
 |     `- types
 |- docs
-|- vkr_materials
 `- docker-compose.yml
 ```
+
+
+## Troubleshooting запуска
+
+- `permission denied while trying to connect to the docker API`: пользователь не видит группу `docker`. Перелогиньтесь после `sudo usermod -aG docker <user>` или запускайте Docker через Docker Desktop.
+- `port is already allocated`: занят один из портов `5432`, `8000`, `5173`. Измените `POSTGRES_PORT`, `BACKEND_PORT` или `FRONTEND_PORT` в корневом env-файле.
+- Backend работает, но AI недоступен: проверьте `ollama list`, наличие модели `qwen3:8b` и `/api/v1/ai/health`. Это не блокирует основной демо-сценарий.
+- Нужно начать демо с чистой БД: `docker compose down -v && docker compose up --build`.
 
 ## Ограничения MVP
 
